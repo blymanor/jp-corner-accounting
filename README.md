@@ -12,3 +12,5 @@ Vercel serves the existing 14-unit dashboard and its API. The two original Googl
 The app reads data live from both Sheets. It stores app-created billing, payments, tax records, audit events, and uploaded slip metadata in clearly named `JP_*` tabs in the detail workbook. Source row edits and statuses update original cells. Files themselves go to the dedicated Drive folder. App-created rows are separate from historic source rows so existing formulas and layout are not overwritten.
 
 The existing ChatGPT Site and Apps Script sync should remain running until a Vercel deployment has passed real-data and writeback checks. Then disable the old trigger in Apps Script. Do not delete either original spreadsheet.
+
+See [MIGRATION_STATUS.md](MIGRATION_STATUS.md) for the production cutover checks and features that are still incomplete.
