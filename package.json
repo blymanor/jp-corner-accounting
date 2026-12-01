@@ -1,0 +1,13 @@
+{
+  "name": "jp-corner-accounting",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check api/index.js && node --check lib/google.js && node --check lib/dashboard.js",
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "busboy": "^1.6.0"
+  },
+  "engines": { "node": ">=20" }
+}

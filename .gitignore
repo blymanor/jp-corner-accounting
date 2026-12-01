@@ -1,0 +1,12 @@
+node_modules/
+.vercel/
+.env*
+!.env.example
+*.log
+data/
+source-images/
+live-*.json
+dist/
+*.key
+*.pem
+service-account*.json

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{font-family:Arial,"Noto Sans Thai",sans-serif;color:#223329;background:#f5f8f4;font-size:16px}
+    *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}
+    .app{max-width:1520px;margin:auto;padding:20px 24px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;background:#17815e;color:white;border:2px solid #213127;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:21px}
+    .brand strong{display:block;font-size:22px}.brand span{color:#66766a;font-size:14px}.right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .sync-time{color:#526458;font-size:14px}.refresh{border:2px solid #26382c;border-radius:8px;background:#f7d34b;padding:12px 18px;font-weight:800;color:#213127;min-height:48px}.refresh:disabled{opacity:.6;cursor:wait}
+    .layout{display:grid;grid-template-columns:242px minmax(0,1fr);gap:18px}.rail{background:#e9f3eb;border:2px solid #26382c;border-radius:12px;padding:16px;height:max-content;position:sticky;top:16px}
+    .rail-title{font-size:14px;font-weight:800;color:#536957;margin:7px 0 12px}.nav{width:100%;padding:13px 12px;margin:4px 0;border:2px solid transparent;border-radius:8px;background:transparent;text-align:left;font-weight:700;color:#34493b;min-height:48px}
+    .nav:hover,.nav:focus-visible{background:#fff;border-color:#2d6749}.nav.active{background:#fff;border-color:#253a2b;box-shadow:3px 3px 0 #91c7a4}.nav small{display:block;font-size:13px;font-weight:400;margin-top:3px;color:#728176}
+    .hint{border-top:1px solid #b9cfbf;padding-top:16px;margin-top:18px;font-size:14px;line-height:1.5;color:#53695b}
+    .content{min-width:0}.month{background:white;border:2px solid #26382c;border-radius:11px;min-height:82px;display:flex;align-items:center;justify-content:space-between;padding:9px 15px;box-shadow:4px 4px 0 #d3e8d6}
+    .month h1{font-size:30px;line-height:1.2;margin:0;text-align:center}.month p{margin:3px 0 0;text-align:center;color:#647367;font-size:14px}.month-arrow{width:44px;height:44px;border:2px solid #26382c;border-radius:7px;background:#f3f6ef;font-size:28px;font-weight:800;line-height:1}.month-arrow:disabled{opacity:.35;cursor:not-allowed}
+    .cycle-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0}.cycle-label{font-weight:800;margin-right:4px}.cycle{border:2px solid #b5c8b8;border-radius:99px;padding:8px 15px;background:#fff;color:#344d39;font-weight:700;min-height:43px}.cycle.active{border-color:#24442e;background:#267e59;color:#fff}
+    .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.kpi{background:#fff;border:2px solid #26382c;border-radius:10px;min-height:145px;padding:17px 19px;box-shadow:4px 4px 0 #d6e6d7}.kpi .label{font-size:16px;font-weight:800}.kpi .number{display:block;font-size:clamp(28px,3vw,39px);font-weight:900;line-height:1.25;margin-top:20px;font-variant-numeric:tabular-nums}.kpi small{color:#68766a;font-size:13px}.number.positive{color:#168057}.number.outflow{color:#bc3740}.number.neutral{color:#315d79}
+    .banner{margin:18px 0;background:#72cdb0;border:2px solid #26382c;border-radius:9px;min-height:58px;padding:13px 18px;text-align:center;font-size:20px;font-weight:900;line-height:1.35}
+    .columns{display:grid;grid-template-columns:minmax(285px,.82fr) minmax(360px,1.18fr);gap:16px}.panel{background:#fff;border:2px solid #26382c;border-radius:10px;overflow:hidden;min-width:0}.panel-head{background:#e7f4eb;border-bottom:2px solid #26382c;padding:12px 16px;font-size:20px;font-weight:900}
+    .panel-body{padding:18px}.field{display:block;margin-bottom:16px;font-weight:800;font-size:15px}.field span{display:block;margin-bottom:6px}.field select,.field input{width:100%;border:2px solid #8a9b8e;border-radius:7px;background:#fff;color:#26372a;padding:11px 12px;min-height:47px;font-weight:500}.field select:focus,.field input:focus{outline:3px solid #abdcbc;outline-offset:1px}
+    .mini{background:#f0f7f1;border:1px solid #b8d5c0;border-radius:8px;padding:14px;line-height:1.55;color:#425849}.mini strong{color:#165b40}
+    .chart-wrap{display:grid;grid-template-columns:260px 1fr;align-items:center;gap:16px;min-height:310px}.donut{width:240px;aspect-ratio:1;border-radius:50%;position:relative;background:#dce9e0;display:grid;place-items:center}.donut:after{content:"";position:absolute;inset:59px;background:white;border-radius:50%;border:2px solid #eff4ee}.donut-center{z-index:1;text-align:center}.donut-center strong{display:block;font-size:24px}.donut-center small{display:block;color:#647468;font-size:13px}.legend{display:grid;gap:10px}.legend-item{display:grid;grid-template-columns:13px minmax(0,1fr) auto;gap:9px;align-items:center;font-size:14px}.dot{width:13px;height:13px;border-radius:3px}.legend-item b{font-variant-numeric:tabular-nums}
+    .table-panel{margin-top:16px}.table-tools{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:13px 16px;flex-wrap:wrap}.table-tools strong{font-size:18px}.table-tools input{border:2px solid #a8b8ab;border-radius:7px;padding:10px 12px;min-width:250px;min-height:44px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:740px}th{background:#233c2d;color:#fff;text-align:left;padding:13px 14px;font-size:14px}td{border-top:1px solid #dfe8df;padding:12px 14px;vertical-align:middle}tbody tr:hover{background:#f2f8f3}td.amount{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}th.amount{text-align:right}.badge{display:inline-block;padding:5px 9px;border-radius:6px;background:#e4f3e9;color:#16633f;font-size:13px;font-weight:800}.badge.warn{background:#fff0ca;color:#765408}.badge.neutral{background:#e6edf2;color:#385671}.link-btn{border:0;background:transparent;color:#126f4b;text-decoration:underline;font-weight:800;padding:5px}
+    .foot{color:#657469;font-size:13px;line-height:1.5;margin:15px 2px}.error{background:#fff1e8;border:2px solid #ad432e;border-radius:9px;padding:16px;color:#7d2d20;margin:16px 0}.loading{padding:40px;text-align:center;color:#536859;font-weight:700}
+    .modal{position:fixed;inset:0;background:#142018a8;z-index:5;display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.dialog{width:min(660px,100%);max-height:90vh;overflow:auto;background:#fff;border:3px solid #253a2b;border-radius:12px;box-shadow:7px 7px 0 #90b89a;padding:22px}.dialog-head{display:flex;justify-content:space-between;gap:10px}.dialog h2{margin:0 0 6px;font-size:26px}.close{width:42px;height:42px;border:2px solid #243d2c;background:#fff;border-radius:7px;font-size:24px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.detail{background:#f3f8f3;border:1px solid #c8dccd;border-radius:8px;padding:13px}.detail span{display:block;color:#617265;font-size:14px}.detail strong{display:block;font-size:21px;margin-top:5px}.dialog-note{font-size:14px;line-height:1.6;color:#617166;margin-top:18px}
+    :focus-visible{outline:3px solid #d0a920;outline-offset:3px}
+    @media(max-width:1120px){.layout{grid-template-columns:1fr}.rail{position:static;display:flex;gap:8px;overflow:auto}.rail-title,.hint,.nav small{display:none}.nav{width:auto;white-space:nowrap;padding:10px 14px}.chart-wrap{grid-template-columns:220px 1fr}.donut{width:210px}.donut:after{inset:53px}}
+    @media(max-width:760px){.app{padding:12px}.top{align-items:flex-start}.brand strong{font-size:18px}.right{justify-content:flex-end}.month h1{font-size:23px}.kpis{grid-template-columns:1fr}.kpi{min-height:105px}.kpi .number{margin-top:8px}.columns{grid-template-columns:1fr}.chart-wrap{grid-template-columns:1fr;justify-items:center}.legend{width:100%}.detail-grid{grid-template-columns:1fr}}
+  .company-link{color:#174c37;text-decoration:underline;text-underline-offset:4px}.company-link:hover,.company-link:focus-visible{color:#087246}.company-link:focus-visible{outline:3px solid #d6a500;outline-offset:3px}.unit-menu{margin:10px 0;border-top:1px solid #bed1c2;padding-top:12px}.unit-menu summary{cursor:pointer;font-weight:800;padding:10px 12px;border:1px solid #96b09d;border-radius:7px;background:#f8fcf9}.unit-menu a{display:block;color:#174c37;text-decoration:none;padding:9px 13px;border-bottom:1px solid #d6e4d9}.unit-menu a:hover,.unit-menu a:focus-visible{background:#dcefe4}.custom-field-select{position:relative;display:block}.custom-choice{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;border:1.5px solid #7c9a84;border-radius:7px;background:#fff;padding:9px 12px;color:#254535;text-align:left;font-weight:650}.custom-choice:after{content:"⌄";font-size:21px}.custom-options{position:absolute;z-index:12;top:calc(100% + 3px);left:0;right:0;max-height:260px;overflow:auto;background:#fff;border:1.5px solid #7c9a84;border-radius:7px;box-shadow:0 8px 18px #153a2429}.custom-options[hidden]{display:none}.custom-options button{display:block;width:100%;border:0;background:#fff;padding:10px 12px;min-height:43px;text-align:left;color:#254535}.custom-options button:hover,.custom-options button:focus-visible{background:#e0eee3}.native-select-hidden{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}.number.outflow{color:#b43846}.number.positive{color:#167348}.company-link{color:#174c37;text-decoration:underline;text-underline-offset:4px}.company-link:hover,.company-link:focus-visible{color:#087246}.columns>section:first-child{overflow:visible;position:relative;z-index:3}.columns>section:nth-child(2){position:relative;z-index:1}.custom-field-select:has(.custom-choice[aria-expanded="true"]){z-index:20}.button-short { display: none; }
+@media (max-width: 760px) {
+  .app { padding: 9px 10px 28px; }
+  .top { display: block; margin-bottom: 9px; }
+  .brand { gap: 8px; }
+  .logo { width: 35px; height: 35px; border-radius: 7px; font-size: 14px; }
+  .brand strong { font-size: 16px; }
+  .brand span { display: none; }
+  .right { display: flex; justify-content: space-between; flex-wrap: nowrap; gap: 8px; margin-top: 8px; }
+  .sync-time { min-width: 0; font-size: 11px; line-height: 1.25; }
+  .refresh { flex: none; min-height: 38px; padding: 5px 9px; font-size: 12px; }
+  .button-long { display: none; }
+  .button-short { display: inline; }
+  .layout { gap: 9px; }
+  .rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; overflow: visible; padding: 7px; border-radius: 8px; }
+  .rail-title, .rail .hint, .nav small { display: none; }
+  .nav { width: 100%; min-width: 0; min-height: 39px; margin: 0; padding: 5px 7px; border: 1px solid #b8cbbb; font-size: 12px; line-height: 1.2; text-align: center; white-space: normal; }
+  .unit-menu { grid-column: 1 / -1; margin: 0; padding: 0; border: 0; }
+  .unit-menu summary { padding: 8px; font-size: 13px; text-align: center; }
+  .unit-menu a { font-size: 13px; padding: 8px; }
+  .month { min-height: 59px; padding: 7px; box-shadow: none; }
+  .month h1 { font-size: 20px; }
+  .month p { font-size: 11px; }
+  .month-arrow { width: 34px; height: 34px; font-size: 21px; }
+  .cycle-row { gap: 5px; margin: 10px 0; }
+  .cycle-label { width: 100%; font-size: 12px; }
+  .cycle { flex: 1; min-height: 36px; padding: 4px 6px; font-size: 12px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .kpi { min-height: 83px; padding: 9px; box-shadow: none; }
+  .kpi:last-child { grid-column: 1 / -1; }
+  .kpi .label { font-size: 12px; line-height: 1.25; }
+  .kpi .number { margin-top: 5px; font-size: clamp(17px, 5vw, 22px); overflow-wrap: anywhere; }
+  .kpi small { font-size: 11px; }
+  .banner { min-height: 0; margin: 10px 0; padding: 9px; font-size: 15px; line-height: 1.3; }
+  .columns { gap: 10px; }
+  .panel-head { padding: 9px 11px; font-size: 16px; }
+  .panel-body { padding: 10px; }
+  .field { margin-bottom: 9px; font-size: 13px; }
+  .field select, .field input, .custom-choice { min-height: 42px; padding: 7px 9px; font-size: 14px; }
+  .mini { padding: 9px; font-size: 12px; }
+  .chart-wrap { min-height: 0; gap: 10px; }
+  .donut { width: 180px; }
+  .donut:after { inset: 45px; }
+  .donut-center strong { font-size: 18px; }
+  .legend { gap: 6px; }
+  .legend-item { font-size: 12px; }
+  .table-tools { padding: 9px; }
+  .table-tools strong { font-size: 14px; }
+  .table-tools input { width: 100%; min-width: 0; min-height: 40px; font-size: 14px; }
+  .unit-table { min-width: 0; }
+  .unit-table thead { display: none; }
+  .unit-table tbody { display: block; }
+  .unit-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 11px; border-top: 7px solid #f1f6f1; }
+  .unit-table tbody tr:first-child { border-top: 0; }
+  .unit-table td { display: block; min-width: 0; border: 0; padding: 0; font-size: 12px; overflow-wrap: anywhere; }
+  .unit-table td:first-child { grid-column: 1 / -1; font-size: 15px; }
+  .unit-table td:first-child small { color: #607366; font-size: 11px; }
+  .unit-table td:nth-child(2) { display: none; }
+  .unit-table td.amount { text-align: left; font-size: 15px; }
+  .unit-table td:nth-child(3)::before { content: 'ยอดวางบิล'; }
+  .unit-table td:nth-child(4)::before { content: 'รายจ่าย'; }
+  .unit-table td:nth-child(5)::before { content: 'ผลต่าง'; }
+  .unit-table td:nth-child(3)::before, .unit-table td:nth-child(4)::before, .unit-table td:nth-child(5)::before { display: block; color: #64776a; font-size: 11px; font-weight: 500; }
+  .unit-table td:nth-child(6) { align-self: center; }
+  .unit-table td:nth-child(7) { grid-column: 1 / -1; }
+  .unit-table td:nth-child(7) .link-btn { min-height: 36px; padding: 6px 10px; border: 1px solid #9bb6a2; border-radius: 6px; text-decoration: none; }
+  #sourcePanel table { min-width: 560px; }
+  .foot { font-size: 11px; }
+}
+@media (max-width: 360px) {
+  .nav { font-size: 11px; }
+  .kpi .number { font-size: 16px; }
+}
+</style>
+<script>
+(function(){
+  const match=location.hash.match(/^#edit=([^&]+)/);
+  if(match){try{sessionStorage.setItem('jp-editor-key',decodeURIComponent(match[1]));history.replaceState(null,'',location.pathname+location.search)}catch{}}
+  const originalFetch=window.fetch.bind(window);
+  window.fetch=(input,options={})=>{
+    const url=typeof input==='string'?input:input.url;
+    if(url.startsWith('/api/')||url.startsWith('/data.json')){
+      const key=sessionStorage.getItem('jp-editor-key');
+      if(key){const headers=new Headers(options.headers||{});headers.set('x-jp-edit-key',key);options={...options,headers}}
+    }
+    return originalFetch(input,options);
+  };
+})();
+</script></head>
+<body>
+  <div class="app">
+    <header class="top"><div class="brand"><div class="logo" aria-hidden="true">JP</div><div><strong>JP Corner Group</strong><span>ภาพรวมทำจ่าย · ข้อมูลจริงจาก Google Sheets 2 ไฟล์</span></div></div><div class="right"><span class="sync-time" id="syncTime">กำลังอ่านข้อมูล...</span><button class="refresh" id="refresh" type="button"><span class="button-long">เปิดข้อมูลล่าสุดใน Google Sheets</span><span class="button-short">เปิดชีตต้นทาง</span></button></div></header>
+    <div class="layout">
+      <nav class="rail" aria-label="หน้าระบบ"><div class="rail-title">เมนู</div><button type="button" class="nav active" id="navAll">ภาพรวมทุกหน่วยงาน<small>ตรวจยอดสองไฟล์</small></button><button type="button" class="nav" id="navUnits">รายละเอียดหน่วยงาน<small>เลือกจากตารางด้านล่าง</small></button><details class="unit-menu"><summary>เปิดหน้าบริษัท</summary><div id="unitLinks"></div></details><button type="button" class="nav" id="navBilling">วางบิล<small>เพิ่มรายการในบริษัท</small></button><button type="button" class="nav" id="navPayment">ตัดจ่าย / รับชำระ<small>บันทึกยอดจริง</small></button><button type="button" class="nav" id="navSlip">สลิปและเอกสาร<small>แนบและขยายดู</small></button><button type="button" class="nav" id="navTax">ภาษีหัก ณ ที่จ่าย<small>ภ.ง.ด.3 / 53</small></button><button type="button" class="nav" id="navHistory">ประวัติรายการ<small>ค้นหาย้อนหลัง</small></button><div class="hint">ข้อมูลต้นทางเป็นแบบอ่านอย่างเดียว<br>เลือกรอบทำจ่ายจากเมนูด้านบน · รายการในชีตอาจมีช่วงเพิ่มเติม</div></nav>
+      <main class="content">
+        <div class="month"><button class="month-arrow" disabled aria-label="เดือนก่อนหน้า">‹</button><div><h1 id="monthTitle">พฤศจิกายน 2569</h1><p>ข้อมูลต้นทางของ JP Corner Group</p></div><button class="month-arrow" disabled aria-label="เดือนถัดไป">›</button></div>
+        <div class="cycle-row"><span class="cycle-label">รอบทำจ่าย</span><div id="cycleButtons"></div></div>
+        <div id="notice"></div>
+        <section class="kpis" aria-label="ยอดสรุป"><div class="kpi"><div class="label" id="planLabel">↑ ยอดเตรียมจ่ายจากไฟล์รายละเอียด</div><strong class="number positive" id="planKpi">—</strong><small id="planNote">รอบ 25 พ.ย.</small></div><div class="kpi"><div class="label" id="cycleLabel">↓ รายจ่ายตามรอบจากไฟล์ทำจ่าย</div><strong class="number outflow" id="cycleKpi">—</strong><small id="cycleNote">เลือกวันที่ทำจ่าย</small></div><div class="kpi"><div class="label" id="diffLabel">▣ ผลต่างที่ต้องตรวจ</div><strong class="number neutral" id="diffKpi">—</strong><small id="diffNote">เปรียบเทียบได้เฉพาะรอบ 25 พ.ย.</small></div></section>
+        <div class="banner" id="banner">กำลังโหลดข้อมูลจากสองไฟล์ต้นทาง</div>
+        <div class="columns"><section class="panel"><div class="panel-head">▣ ค้นหาและกรอง</div><div class="panel-body"><label class="field"><span>บริษัท / หน่วยงาน</span><select id="unitSelect"><option value="all">ทุกหน่วยงาน</option></select></label><label class="field"><span>ประเภทหน่วยงาน</span><select id="typeSelect"><option value="all">ทุกประเภท</option><option value="บริษัท">บริษัท</option><option value="ร้านย่อย">ร้านย่อย</option><option value="บัญชี Payroll">บัญชี Payroll</option><option value="บัญชี Supplier">บัญชี Supplier</option><option value="เงินสดย่อย">เงินสดย่อย</option></select></label><label class="field"><span>ค้นหาชื่อ</span><input id="search" type="search" placeholder="พิมพ์ชื่อหน่วยงานหรือบริษัท"></label><label class="field"><span>ผลตรวจ</span><select id="statusSelect"><option value="all">ทุกสถานะ</option><option value="matched">ยอดตรง</option><option value="review">ต้องตรวจ</option><option value="missing">รอข้อมูลรอบ</option></select></label><div class="mini" id="filterSummary">เลือกรอบทำจ่ายเพื่อดูข้อมูล</div></div></section><section class="panel"><div class="panel-head" id="chartTitle">▣ สัดส่วนรายจ่ายตามรอบ</div><div class="panel-body chart-wrap"><div class="donut" id="donut"><div class="donut-center"><strong id="donutTotal">—</strong><small id="donutCaption">รายจ่ายตามรอบ</small></div></div><div class="legend" id="legend"></div></div></section></div>
+        <section class="panel table-panel"><div class="panel-head">▣ รายการหน่วยงาน</div><div class="table-tools"><strong id="rowCount">กำลังโหลด</strong><input id="tableSearch" type="search" placeholder="ค้นหาในตาราง" aria-label="ค้นหาในตาราง"></div><div class="scroll"><table class="unit-table"><thead><tr><th>หน่วยงาน</th><th>ประเภท</th><th class="amount" id="planTableHead">ยอดเตรียมจ่าย</th><th class="amount">รายจ่ายตามรอบ</th><th class="amount">ผลต่าง</th><th>ผลตรวจ</th><th>รายละเอียด</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="loading">กำลังอ่านข้อมูล...</td></tr></tbody></table></div></section>
+        <section class="panel table-panel" id="sourcePanel" hidden><div class="panel-head">▣ รายการจากไฟล์รายละเอียดจริง</div><div class="table-tools"><strong id="sourceCount"></strong><a id="sourceLink" target="_blank" rel="noopener">เปิดชีตต้นทาง</a></div><div class="scroll"><table><thead><tr><th>รายการ</th><th class="amount">ยอด (บาท)</th><th>สถานะต้นทาง</th></tr></thead><tbody id="sourceRows"></tbody></table></div></section>
+        <p class="foot">ตัวเลข “รายจ่ายตามรอบ” มาจากคอลัมน์รายจ่ายรวมในไฟล์ทำจ่าย ยังไม่ใช่การยืนยันสถานะชำระจริงรายบิล ข้อมูลจริงอ่านจาก Google Sheets ตามเวลาที่แสดงด้านบน โดย Vercel อ่านข้อมูลจาก Google Sheets เมื่อเปิดหน้า ปุ่มด้านบนเปิดไฟล์ต้นทาง</p>
+      </main>
+    </div>
+  </div>
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="dialog"><div class="dialog-head"><div><h2 id="detailTitle"></h2><div id="detailLegal"></div></div><button type="button" class="close" id="closeModal" aria-label="ปิดรายละเอียด">×</button></div><div class="detail-grid" id="detailGrid"></div><p class="dialog-note" id="detailNote"></p></div></div>
+  <script>
+    const state={data:null,cycle:'25',unit:'all',type:'all',search:'',busy:false};
+    const colors=['#1769b1','#f0832e','#7b50b5','#159b90','#e4b32d','#d54e5d','#669fd0','#c58bdc','#67b7a6','#d68b62','#9aa637','#5c789b','#b7608d','#6aa14f'];
+    const $=id=>document.getElementById(id);const money=n=>'฿'+Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const plain=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    async function refresh(){try{const response=await fetch('data.json',{cache:'no-store'});if(!response.ok)throw new Error('โหลดข้อมูลไม่ได้');state.data=await response.json();render()}catch(err){$('notice').innerHTML='<div class="error">'+esc(err.message)+'</div>'}}
+    function renderSourceRecords(selected){const panel=$('sourcePanel');panel.hidden=!selected;if(!selected)return;const records=selected.sourceRecords||[];$('sourceCount').textContent=records.length+' รายการจากไฟล์ต้นทาง';$('sourceLink').href=selected.sourceUrl||'#';$('sourceLink').hidden=!selected.sourceTab;$('sourceRows').innerHTML=records.length?records.map(r=>'<tr><td>'+esc(r.label)+'<br><small>แถว '+r.row+'</small></td><td class="amount">'+plain(r.amount)+'</td><td><span class="badge">'+esc(r.status||'ไม่ระบุ')+'</span></td></tr>').join(''):'<tr><td colspan="3" class="loading">ไม่มีรายการรายบิลในไฟล์ต้นทางสำหรับหน่วยงานนี้</td></tr>'}
+    function current(){return state.data?.cycles.find(c=>c.id===state.cycle)}
+    function filtered(){const data=state.data,cycle=current();if(!data||!cycle)return[];return data.units.map((u,i)=>({...u,expense:cycle.rows[i]?.expense||0,afterDeduction:cycle.rows[i]?.afterDeduction||0,sourceName:cycle.rows[i]?.sourceName||'',valid:cycle.rows[i]?.valid})).filter(u=>(state.unit==='all'||u.id===state.unit)&&(state.type==='all'||u.type===state.type)&&(!state.search||(u.name+' '+u.legalName).toLowerCase().includes(state.search)))}
+    function render(){const data=state.data;if(!data)return;const cycle=current(),rows=filtered(),isPlan=state.cycle===data.planCycleId;const total=rows.reduce((s,r)=>s+r.expense,0),plan=rows.reduce((s,r)=>s+r.plan,0),diff=plan-total;
+      $('monthTitle').textContent=data.month;$('syncTime').textContent='อ่านจากไฟล์จริง '+data.updatedAt+' น.';
+      $('cycleButtons').innerHTML=data.cycles.map(c=>'<button type="button" class="cycle '+(c.id===state.cycle?'active':'')+'" data-cycle="'+c.id+'" aria-pressed="'+(c.id===state.cycle)+'">'+esc(c.label)+'</button>').join('');
+      $('unitSelect').innerHTML='<option value="all">ทุกหน่วยงาน</option>'+data.units.map(u=>'<option value="'+u.id+'">'+esc(u.name)+'</option>').join('');$('unitSelect').value=state.unit;
+      const selected=state.unit==='all'?null:data.units.find(u=>u.id===state.unit);
+      if(selected){
+        $('planLabel').textContent='↑ ยอดขาย (รายรับ)';$('cycleLabel').textContent='↓ รายจ่ายตามรอบ';$('diffLabel').textContent='▣ คงเหลือจากยอดขาย − รายจ่าย';
+        $('planKpi').textContent=selected.sales==null?'—':money(selected.sales);$('planNote').textContent=selected.sales==null?'ยังไม่มีข้อมูลยอดขายจากไฟล์ต้นทาง':'ข้อมูลยอดขายที่ยืนยันแล้ว';
+        const selectedCycleRow=cycle.rows.find(r=>r.id===selected.id);
+        $('cycleKpi').textContent=selectedCycleRow?.valid?money(total):'—';$('cycleNote').textContent=selectedCycleRow?.valid?'จาก '+cycle.label:'ไม่มีแถวของบัญชีนี้ในรอบที่เลือก';
+        $('diffKpi').textContent=selected.sales==null?'—':money(selected.sales-total);$('diffNote').textContent=selected.sales==null?'รอข้อมูลยอดขายเพื่อคำนวณ':'ยอดขาย − รายจ่าย';
+        $('diffKpi').className='number '+(selected.sales==null?'neutral':selected.sales-total>=0?'positive':'outflow');
+        $('banner').textContent=selected.name+' · '+(selectedCycleRow?.valid?'รายจ่าย '+money(total):'ยังไม่มีข้อมูลรายจ่ายของรอบนี้')+' · ยอดขายและสัดส่วนรอข้อมูลรายรับที่ตรวจสอบได้';
+      }else{
+        $('planLabel').textContent='↑ ยอดเตรียมจ่ายจากไฟล์รายละเอียด';$('cycleLabel').textContent='↓ รายจ่ายตามรอบจากไฟล์ทำจ่าย';$('diffLabel').textContent='▣ ผลต่างที่ต้องตรวจ';
+        $('planKpi').textContent=isPlan?money(plan):'—';$('planNote').textContent=isPlan?'จากไฟล์รายละเอียด รอบ 25 พ.ย.':'ไฟล์รายละเอียดไม่มีรอบนี้';$('cycleKpi').textContent=money(total);$('cycleNote').textContent='จาก '+cycle.label;$('diffKpi').textContent=isPlan?money(diff):'—';$('diffNote').textContent=isPlan?'ยอดเตรียมจ่าย − รายจ่ายตามรอบ':'ยังเปรียบเทียบกับไฟล์รายละเอียดไม่ได้';$('diffKpi').className='number '+(isPlan&&Math.abs(diff)>.005?'outflow':'neutral');
+        $('banner').textContent=isPlan?(Math.abs(diff)<.005?'ตรวจยอดรวมตรงกัน '+money(plan)+' · '+rows.filter(r=>(r.plan>0||r.expense>0)&&Math.abs(r.plan-r.expense)<.005).length+'/'+rows.length+' หน่วยงาน':'พบผลต่าง '+money(diff)+' · ตรวจรายการด้านล่าง'):'รายจ่ายรอบ '+cycle.label+' '+money(total)+' · '+rows.length+' หน่วยงาน';
+      }
+      $('filterSummary').innerHTML='กำลังดู <strong>'+rows.length+' หน่วยงาน</strong> ในรอบ <strong>'+esc(cycle.label)+'</strong><br>กดชื่อหรือปุ่มรายละเอียดเพื่อเปิดข้อมูลรายหน่วยงาน';
+      $('rowCount').textContent=rows.length+' หน่วยงาน';$('planTableHead').textContent=selected?'ยอดขาย (รายรับ)':'ยอดเตรียมจ่าย';let q=$('tableSearch').value.trim().toLowerCase();let visible=rows.filter(r=>!q||(r.name+' '+r.legalName+' '+r.id).toLowerCase().includes(q));
+      $('rows').innerHTML=visible.length?visible.map(r=>{let d=r.plan-r.expense,hasAmount=r.plan>0||r.expense>0,ok=Math.abs(d)<.005;return '<tr><td><a class="company-link" href="/company?unit='+encodeURIComponent(r.id)+'"><strong>'+esc(r.name)+'</strong></a><br><small>'+esc(r.legalName)+'</small></td><td>'+esc(r.type)+'</td><td class="amount">'+(selected?(r.sales==null?'—':plain(r.sales)):(isPlan&&hasAmount?plain(r.plan):'—'))+'</td><td class="amount">'+(hasAmount?plain(r.expense):'—')+'</td><td class="amount">'+(selected?(r.sales==null?'—':plain(r.sales-r.expense)):(isPlan&&hasAmount?plain(d):'—'))+'</td><td><span class="badge '+(hasAmount&&isPlan?(ok?'':'warn'):'neutral')+'">'+(hasAmount?(isPlan?(ok?'ยอดตรง':'ต้องตรวจ'):'ไม่มีแผนเทียบ'):'รอข้อมูลรอบ')+'</span></td><td><a class="link-btn" href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener">เปิดดู</a></td></tr>'}).join(''):'<tr><td colspan="7" class="loading">ไม่พบหน่วยงานที่ตรงกับตัวกรอง</td></tr>';
+      renderSourceRecords(selected);if(selected)renderSalesChart(selected,total);else renderChart(rows,total);document.querySelectorAll('[data-cycle]').forEach(b=>b.addEventListener('click',()=>{state.cycle=b.dataset.cycle;render()}));document.querySelectorAll('[data-unit]').forEach(b=>b.addEventListener('click',()=>{state.unit=b.dataset.unit;render();window.scrollTo({top:0,behavior:'smooth'})}));
+    }
+    function renderChart(rows,total){$('chartTitle').textContent='▣ สัดส่วนรายจ่ายตามรอบ';$('donutCaption').textContent='รายจ่ายตามรอบ';const sorted=[...rows].filter(r=>r.expense>0).sort((a,b)=>b.expense-a.expense);let shown=sorted.slice(0,5);if(sorted.length>5)shown.push({name:'อื่น ๆ',expense:sorted.slice(5).reduce((s,r)=>s+r.expense,0)});let angle=0,parts=[];shown.forEach((r,i)=>{let next=angle+(total?r.expense/total*360:0);parts.push(colors[i]+' '+angle+'deg '+next+'deg');angle=next});$('donut').style.background=parts.length?'conic-gradient('+parts.join(',')+')':'#e2ece3';$('donutTotal').textContent=total>=1000000?(total/1000000).toFixed(2)+' ลบ.':total>=1000?(total/1000).toFixed(1)+' พัน':plain(total);$('legend').innerHTML=shown.map((r,i)=>'<div class="legend-item"><span class="dot" style="background:'+colors[i]+'"></span><span>'+esc(r.name)+'</span><b>'+Math.round(r.expense/total*100)+'%</b></div>').join('')||'<div>ไม่มีรายจ่ายในรอบนี้</div>'}
+    function renderSalesChart(unit,expense){$('chartTitle').textContent='▣ สัดส่วนยอดขาย (รายรับ) กับรายจ่าย';$('donutCaption').textContent='รายรับ / รายจ่าย';if(unit.sales==null){$('donut').style.background='#e2ece3';$('donutTotal').textContent='รอข้อมูล';$('legend').innerHTML='<div class="legend-item"><span class="dot" style="background:#17815e"></span><span>ยอดขาย</span><b>—</b></div><div class="legend-item"><span class="dot" style="background:#bc3740"></span><span>รายจ่าย</span><b>'+money(expense)+'</b></div><div class="mini">ยังคำนวณเปอร์เซ็นต์ไม่ได้ เพราะไม่มีข้อมูลยอดขายที่ยืนยันแล้ว</div>';return}const sales=Math.max(0,unit.sales),sum=sales+expense,salesPct=sum?sales/sum*100:0,expensePct=sum?expense/sum*100:0;$('donut').style.background=sum?'conic-gradient(#17815e 0% '+salesPct+'%, #bc3740 '+salesPct+'% 100%)':'#e2ece3';$('donutTotal').textContent=sum?Math.round(salesPct)+'%':'0%';$('legend').innerHTML='<div class="legend-item"><span class="dot" style="background:#17815e"></span><span>ยอดขาย '+money(sales)+'</span><b>'+salesPct.toFixed(1)+'%</b></div><div class="legend-item"><span class="dot" style="background:#bc3740"></span><span>รายจ่าย '+money(expense)+'</span><b>'+expensePct.toFixed(1)+'%</b></div>'}
+    function openDetail(id){const d=state.data,u=d.units.find(x=>x.id===id),c=current(),row=c.rows.find(x=>x.id===id);if(!u||!row)return;const isPlan=state.cycle===d.planCycleId;$('detailTitle').textContent=u.name;$('detailLegal').textContent=u.legalName+' · '+u.type;$('detailGrid').innerHTML='<div class="detail"><span>ยอดเตรียมจ่าย</span><strong>'+(isPlan?money(u.plan):'ไม่มีข้อมูลรอบนี้')+'</strong></div><div class="detail"><span>รายจ่ายตามรอบ</span><strong>'+money(row.expense)+'</strong></div><div class="detail"><span>ผลต่างตรวจยอด</span><strong>'+(isPlan?money(u.plan-row.expense):'—')+'</strong></div><div class="detail"><span>ยอดหลังหักในไฟล์ทำจ่าย</span><strong>'+money(row.afterDeduction)+'</strong></div>';$('detailNote').textContent='ไฟล์รายละเอียด: สรุปยอดโอน · ไฟล์ทำจ่าย: '+c.sheet+' · ชื่อแถวต้นทาง: '+row.sourceName+' · ข้อมูลอ่านอย่างเดียว ไม่มีการแก้ไขต้นทาง';$('modal').classList.add('open');$('closeModal').focus()}
+    $('refresh').addEventListener('click',()=>window.open('https://docs.google.com/spreadsheets/d/17wCG8T82fHlDykUf2iYdnLzNkIemybfw_KGVs5vshVw/edit?gid=838406201#gid=838406201','_blank','noopener'));$('unitSelect').addEventListener('change',e=>{state.unit=e.target.value;render()});$('typeSelect').addEventListener('change',e=>{state.type=e.target.value;render()});$('search').addEventListener('input',e=>{state.search=e.target.value.trim().toLowerCase();render()});$('tableSearch').addEventListener('input',render);$('closeModal').addEventListener('click',()=>$('modal').classList.remove('open'));$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('open')});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('open')});$('navAll').addEventListener('click',()=>{state.unit='all';state.type='all';state.search='';$('typeSelect').value='all';$('search').value='';render();window.scrollTo({top:0,behavior:'smooth'})});$('navUnits').addEventListener('click',()=>document.querySelector('.table-panel').scrollIntoView({behavior:'smooth'}));setInterval(()=>{if(!document.hidden)refresh()},300000);refresh();
+
+    // Extra navigation and filters for the hosted Site.
+    state.status='all';
+    function filtered(){
+      const data=state.data,cycle=current();if(!data||!cycle)return[];
+      const isPlan=state.cycle===data.planCycleId;
+      return data.units.map((u,i)=>({...u,expense:cycle.rows[i]?.expense||0,afterDeduction:cycle.rows[i]?.afterDeduction||0,sourceName:cycle.rows[i]?.sourceName||'',valid:cycle.rows[i]?.valid}))
+        .filter(u=>{
+          if(state.unit!=='all'&&u.id!==state.unit)return false;
+          if(state.type!=='all'&&u.type!==state.type)return false;
+          if(state.search&&!(u.name+' '+u.legalName).toLowerCase().includes(state.search))return false;
+          if(state.status==='all')return true;
+          const hasAmount=u.plan>0||u.expense>0,matched=isPlan&&hasAmount&&Math.abs(u.plan-u.expense)<.005;
+          if(state.status==='matched')return matched;
+          if(state.status==='review')return isPlan&&hasAmount&&!matched;
+          return !hasAmount||!u.valid;
+        });
+    }
+    $('statusSelect').addEventListener('change',e=>{state.status=e.target.value;render()});
+    function openCompanyTab(tab){
+      if(state.unit==='all'){
+        $('notice').innerHTML='<div class="error">เลือกบริษัทจากตัวกรองหรือเมนู “เปิดหน้าบริษัท” ก่อน</div>';
+        document.querySelector('.columns').scrollIntoView({behavior:'smooth'});
+        $('unitSelect').parentNode.querySelector('.custom-choice')?.click();
+        return;
+      }
+      location.href='/company?unit='+encodeURIComponent(state.unit)+'#'+tab;
+    }
+    [['navBilling','billing'],['navPayment','payment'],['navSlip','slip'],['navTax','tax'],['navHistory','history']]
+      .forEach(([id,tab])=>$(id).addEventListener('click',()=>openCompanyTab(tab)));
+    function drawUnitLinks(){
+      if(!state.data)return;
+      $('unitLinks').innerHTML=state.data.units.map(u=>'<a href="/company?unit='+encodeURIComponent(u.id)+'">'+esc(u.name)+'</a>').join('');
+    }
+    new MutationObserver(drawUnitLinks).observe($('unitSelect'),{childList:true});
+    function enhanceSelect(select){
+      const wrap=document.createElement('span');wrap.className='custom-field-select';select.parentNode.insertBefore(wrap,select);wrap.appendChild(select);
+      select.classList.add('native-select-hidden');select.tabIndex=-1;select.setAttribute('aria-hidden','true');
+      const button=document.createElement('button');button.type='button';button.className='custom-choice';button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-expanded','false');
+      const list=document.createElement('span');list.className='custom-options';list.hidden=true;list.setAttribute('role','listbox');wrap.append(button,list);
+      const sync=()=>{button.textContent=select.selectedOptions[0]?.textContent||'เลือกรายการ'};
+      button.onclick=()=>{
+        const opening=list.hidden;document.querySelectorAll('.custom-options').forEach(x=>x.hidden=true);
+        document.querySelectorAll('.custom-choice').forEach(x=>x.setAttribute('aria-expanded','false'));
+        if(!opening)return;
+        list.innerHTML=[...select.options].map((o,i)=>'<button type="button" role="option" data-index="'+i+'" aria-selected="'+(o.selected?'true':'false')+'">'+esc(o.textContent)+'</button>').join('');
+        list.hidden=false;button.setAttribute('aria-expanded','true');
+      };
+      list.onclick=e=>{
+        const option=e.target.closest('[data-index]');if(!option)return;
+        select.selectedIndex=Number(option.dataset.index);select.dispatchEvent(new Event('change',{bubbles:true}));
+        sync();list.hidden=true;button.setAttribute('aria-expanded','false');button.focus();
+      };
+      select.addEventListener('change',sync);new MutationObserver(sync).observe(select,{childList:true,subtree:true});sync();
+    }
+    ['unitSelect','typeSelect','statusSelect'].forEach(id=>enhanceSelect($(id)));
+    document.addEventListener('click',e=>{
+      if(e.target.closest('.custom-field-select'))return;
+      document.querySelectorAll('.custom-options').forEach(x=>x.hidden=true);
+      document.querySelectorAll('.custom-choice').forEach(x=>x.setAttribute('aria-expanded','false'));
+    });
+    const renderBase=render;
+    render=function(){
+      renderBase();
+      if(!state.data)return;
+      const holder=$('cycleButtons'),selected=state.data.cycles.find(c=>c.id===state.cycle);
+      holder.innerHTML='<div class="cycle-picker"><button type="button" class="cycle-picker-button" aria-haspopup="listbox" aria-expanded="false">'+esc(selected?.label||'เลือกรอบ')+' ⌄</button><div class="cycle-picker-options" role="listbox" hidden>'+state.data.cycles.map(c=>'<button type="button" role="option" data-pick-cycle="'+esc(c.id)+'" aria-selected="'+(c.id===state.cycle)+'">'+esc(c.label)+'</button>').join('')+'</div></div>';
+      holder.querySelector('.cycle-picker-button').onclick=()=>{const list=holder.querySelector('.cycle-picker-options');list.hidden=!list.hidden;holder.querySelector('.cycle-picker-button').setAttribute('aria-expanded',String(!list.hidden))};
+      holder.querySelectorAll('[data-pick-cycle]').forEach(button=>button.onclick=()=>{state.cycle=button.dataset.pickCycle;render()});
+      const unit=state.unit==='all'?null:state.data.units.find(u=>u.id===state.unit);
+      if(unit){const sale=unit.salesByCycle?.[state.cycle];if(sale){$('planKpi').textContent=money(sale.amount);$('planNote').textContent=sale.label;const expense=current()?.rows.find(r=>r.id===unit.id)?.expense||0;$('diffKpi').textContent=money(sale.amount-expense);$('diffNote').textContent='ยอดขาย − รายจ่ายตามรอบ';$('diffKpi').className='number '+(sale.amount-expense>=0?'positive':'outflow');$('banner').textContent=unit.name+' · รายจ่าย '+money(expense)+' · คิดเป็น '+(expense/sale.amount*100).toFixed(1)+'% ของยอดขาย'} }
+      if(state.data&&state.status!=='all')$('banner').textContent='แสดง '+filtered().length+' หน่วยงานตามตัวกรองผลตรวจ · ยอดด้านบนเป็นยอดเฉพาะกลุ่มที่เลือก';
+    };
+    function renderChart(rows,total){
+      $('chartTitle').textContent='▣ รายจ่ายทุกหน่วยงานเทียบยอดขาย';$('donutCaption').textContent='รายจ่ายตามรอบ';
+      const all=[...rows],parts=[];let angle=0;
+      all.forEach((r,i)=>{const next=angle+(total?r.expense/total*360:0);if(r.expense>0)parts.push(colors[i%colors.length]+' '+angle+'deg '+next+'deg');angle=next});
+      $('donut').style.background=parts.length?'conic-gradient('+parts.join(',')+')':'#e2ece3';
+      $('donutTotal').textContent=total>=1000000?(total/1000000).toFixed(2)+' ลบ.':total>=1000?(total/1000).toFixed(1)+' พัน':plain(total);
+      $('legend').innerHTML=all.map((r,i)=>{const sale=r.salesByCycle?.[state.cycle]?.amount??(state.cycle===state.data.planCycleId?r.sales:null),pct=sale>0?(r.expense/sale*100).toFixed(1)+'%':'—';return '<div class="legend-item"><span class="dot" style="background:'+colors[i%colors.length]+'"></span><span>'+esc(r.name)+'</span><b>'+pct+'</b></div>'}).join('')+'<div class="mini">เปอร์เซ็นต์ = รายจ่ายของหน่วยงาน ÷ ยอดขายช่วงเดียวกัน · สีกราฟแสดงส่วนแบ่งรายจ่ายรวม</div>';
+    }
+    function renderSalesChart(unit,expense){
+      $('chartTitle').textContent='▣ รายจ่ายคิดเป็นสัดส่วนของยอดขาย';$('donutCaption').textContent='รายจ่าย / ยอดขาย';
+      const sales=unit.salesByCycle?.[state.cycle]?.amount??(state.cycle===state.data.planCycleId?unit.sales:null);
+      if(!(sales>0)){$('donut').style.background='#e2ece3';$('donutTotal').textContent='รอข้อมูล';$('legend').innerHTML='<div class="mini">ยังไม่มียอดขายช่วงเดียวกับรอบที่เลือก</div>';return}
+      const ratio=expense/sales*100,shown=Math.min(100,ratio);$('donut').style.background='conic-gradient(#bc3740 0% '+shown+'%,#17815e '+shown+'% 100%)';$('donutTotal').textContent=ratio.toFixed(1)+'%';
+      $('legend').innerHTML='<div class="legend-item"><span class="dot" style="background:#17815e"></span><span>ยอดขาย '+money(sales)+'</span><b>100%</b></div><div class="legend-item"><span class="dot" style="background:#bc3740"></span><span>รายจ่าย '+money(expense)+'</span><b>'+ratio.toFixed(1)+'%</b></div>'+(ratio>100?'<div class="mini">รายจ่ายสูงกว่ายอดขายในช่วงที่เลือก</div>':'');
+    }
+    const monthlyKpis=document.createElement('section');monthlyKpis.className='kpis monthly-kpis';monthlyKpis.setAttribute('aria-label','ยอดขายและยอดจ่ายจากสถานะรายการ');document.querySelector('.kpis').after(monthlyKpis);
+    const renderWithMonthly=render;
+    render=function(){
+      renderWithMonthly();if(!state.data)return;
+      const selected=state.unit==='all'?state.data.units:state.data.units.filter(u=>u.id===state.unit);
+      let sales=0,paid=0,withSales=0;
+      selected.forEach(u=>{const snapshots=Object.entries(u.salesByCycle||{}).filter(([,v])=>Number(v.amount)>0).sort((a,b)=>Number(b[0])-Number(a[0]));if(snapshots.length){sales+=Number(snapshots[0][1].amount);withSales++}else if(Number(u.sales)>0){sales+=Number(u.sales);withSales++}paid+=(u.sourceRecords||[]).reduce((sum,r)=>sum+(r.status==='ดำเนินการสำเร็จ'?Number(r.amount||0):0),0)});
+      const ratio=sales>0?paid/sales*100:null;
+      monthlyKpis.innerHTML='<div class="kpi"><div class="label">↑ ยอดขายล่าสุดในเดือน</div><strong class="number positive">'+(withSales?money(sales):'รอข้อมูล')+'</strong><small>'+withSales+'/'+selected.length+' หน่วยงานมียอดขาย</small></div><div class="kpi"><div class="label">↓ จ่ายแล้วตามสถานะในชีต</div><strong class="number outflow">'+money(paid)+'</strong><small>รวมรายการที่ระบุว่าดำเนินการสำเร็จ</small></div><div class="kpi"><div class="label">▣ จ่ายแล้วเทียบยอดขาย</div><strong class="number '+(ratio!=null&&ratio>100?'outflow':'positive')+'">'+(ratio==null?'รอข้อมูล':ratio.toFixed(1)+'%')+'</strong><small>ยอดจ่ายสถานะสำเร็จ ÷ ยอดขายล่าสุด</small></div>';
+    };
+    const cycleStyle=document.createElement('style');cycleStyle.textContent='.cycle-picker{position:relative;min-width:220px}.cycle-picker-button{background:#fff;border:2px solid #28543d;border-radius:7px;color:#194b35;min-height:44px;padding:8px 14px;font:inherit;font-weight:750;width:100%;text-align:left}.cycle-picker-options{position:absolute;z-index:15;top:calc(100% + 4px);left:0;right:0;max-height:260px;overflow:auto;background:#fff;border:1px solid #789b83;border-radius:7px;box-shadow:0 8px 18px #153a2429}.cycle-picker-options[hidden]{display:none}.cycle-picker-options button{display:block;width:100%;border:0;background:#fff;color:#213a2b;text-align:left;min-height:44px;padding:9px 12px;font:inherit}.cycle-picker-options button:hover,.cycle-picker-options button:focus-visible{background:#dcefe4}.legend{max-height:470px;overflow:auto}.monthly-kpis{margin-top:0}';document.head.appendChild(cycleStyle);
+
+  </script>
+</body>
+</html>

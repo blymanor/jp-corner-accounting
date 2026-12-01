@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "functions": { "api/index.js": { "maxDuration": 30, "memory": 1024 } },
+  "rewrites": [
+    { "source": "/company", "destination": "/company.html" },
+    { "source": "/data.json", "destination": "/api/index.js?route=data" },
+    { "source": "/api/:path*", "destination": "/api/index.js?route=:path*" }
+  ]
+}
