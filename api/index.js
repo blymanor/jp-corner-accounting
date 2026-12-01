@@ -55,11 +55,26 @@ async function parseUpload(req) {
 }
 function companyRecords(tables,unitId,editor) {
   const bills=tables.JP_Billing.filter(x=>x.unit_id===unitId);
-  const payments=tables.JP_Payment.filter(x=>x.unit_id===unitId);
-  const paidByBill=new Map();
-  for(const p of payments) paidByBill.set(p.billing_id,(paidByBill.get(p.billing_id)||0)+Number(p.amount));
+  const {accepted,paidByBill}=reconcilePayments(tables);
+  const payments=accepted.filter(x=>x.unit_id===unitId);
   const billView=bills.map(b=>({...b,paid:amount(paidByBill.get(b.id)||0),remaining:Math.max(0,amount(b.net-(paidByBill.get(b.id)||0)))}));
   return { bills:billView, payments:payments.map(p=>({...p,counterparty:bills.find(b=>b.id===p.billing_id)?.counterparty||'',invoice_no:bills.find(b=>b.id===p.billing_id)?.invoice_no||''})),slips:tables.JP_Attachment.filter(x=>x.unit_id===unitId&&x.payment_id),taxes:tables.JP_Tax.filter(x=>x.unit_id===unitId).map(x=>editor?x:{...x,tax_id:''}),sourceStatus:[],sourceSlips:tables.JP_Attachment.filter(x=>x.unit_id===unitId&&x.source_key),sourceEdits:[],sourceRows:tables.JP_Source_Row.filter(x=>x.unit_id===unitId),canEdit:editor };
+}
+
+// Google Sheets serializes appends. Reconcile in append order so two
+// simultaneous payment requests cannot both reduce the same balance.
+function reconcilePayments(tables) {
+  const billById=new Map(tables.JP_Billing.map(x=>[x.id,x]));
+  const paidByBill=new Map(),accepted=[];
+  for(const payment of tables.JP_Payment) {
+    const bill=billById.get(payment.billing_id);
+    const paid=paidByBill.get(payment.billing_id)||0;
+    const amountValue=Number(payment.amount);
+    if(!bill||payment.unit_id!==bill.unit_id||!Number.isFinite(amountValue)||amountValue<=0||paid+amountValue>Number(bill.net)+0.005) continue;
+    paidByBill.set(payment.billing_id,Math.round((paid+amountValue)*100)/100);
+    accepted.push(payment);
+  }
+  return {accepted,paidByBill};
 }
 
 export default async function handler(req,res) {
@@ -156,10 +171,12 @@ export default async function handler(req,res) {
     if(route==='payment') {
       const tables=await readStore(),bill=tables.JP_Billing.find(x=>x.id===body.billingId&&x.unit_id===unitId),paidAt=requireDate(body.paidAt),paid=amount(body.amount);
       if(!bill) throw fail('ไม่พบบิลในบริษัทนี้');
-      const already=amount(tables.JP_Payment.filter(x=>x.billing_id===bill.id).reduce((s,x)=>s+Number(x.amount),0));
+      const already=reconcilePayments(tables).paidByBill.get(bill.id)||0;
       if(!Number.isFinite(paid)||paid<=0||paid>bill.net-already+0.005) throw fail('ยอดชำระเกินยอดคงค้าง');
       const id='P-'+crypto.randomUUID();
       await addRecord('JP_Payment',{id,unit_id:unitId,billing_id:bill.id,paid_at:paidAt,amount:paid,method:field(body.method,40)||'โอนเงิน',cycle_id:cycleId,note:field(body.note,500),created_at:new Date().toISOString()});
+      const accepted=reconcilePayments(await readStore()).accepted.some(x=>x.id===id);
+      if(!accepted) { await audit('payment_rejected_overpaid',id,unitId); throw fail('มีการชำระรายการนี้พร้อมกัน กรุณารีเฟรชยอดคงค้าง',409); }
       await audit('payment',id,unitId);
       return response(res,{id},201);
     }
